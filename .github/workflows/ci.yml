@@ -62,7 +62,43 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Verify prepared Temurin JDK 17
+        if: runner.environment == 'self-hosted'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = 'C:\ProgramData\KRT-CI\sdkpacks'
+          $archive = Join-Path $root 'eafba0944f777abdc74d5aad16049c9b5a1275b6ce99e2939ba9f7f3e6f08c87.zip'
+          $keyFile = Join-Path $root 'adoptkey.asc'
+          foreach ($entry in @(
+            @($archive, 'eafba0944f777abdc74d5aad16049c9b5a1275b6ce99e2939ba9f7f3e6f08c87'),
+            @("$archive.sig", 'c92a9955fd0020d9673a39278ce95d9e521d6e4ab791b37bf905737a036cc55f'),
+            @($keyFile, 'e444aa3242cf75570d768fa7b7e360d6eb67da37ec04cca81c88a532f0055bf9')
+          )) {
+            if (-not (Test-Path -LiteralPath $entry[0]) -or (Get-FileHash -LiteralPath $entry[0] -Algorithm SHA256).Hash.ToLowerInvariant() -ne $entry[1]) { throw 'Prepare the signed JDK cache before ordinary CI' }
+          }
+          if (-not (Test-Path -LiteralPath 'C:\hostedtoolcache\Java_Temurin-Hotspot_jdk\17.0.21-100000002\x64.complete')) { throw 'Prepared JDK marker is missing' }
+          $gpgHome = Join-Path $env:RUNNER_TEMP 'temurin-gpg'
+          New-Item -ItemType Directory -Path $gpgHome -Force | Out-Null
+          $gpg = Join-Path (Split-Path (Get-Command git -ErrorAction Stop).Source -Parent) '..\usr\bin\gpg.exe'
+          $cygpath = Join-Path (Split-Path $gpg -Parent) 'cygpath.exe'
+          $gpgHomeUnix = & $cygpath --unix $gpgHome
+          $keyFileUnix = & $cygpath --unix $keyFile
+          $archiveUnix = & $cygpath --unix $archive
+          & $gpg --homedir $gpgHomeUnix --no-autostart --batch --import $keyFileUnix
+          if ($LASTEXITCODE -ne 0) { throw 'Adoptium signing key import failed' }
+          & $gpg --homedir $gpgHomeUnix --no-autostart --batch --verify "$archiveUnix.sig" $archiveUnix
+          if ($LASTEXITCODE -ne 0) { throw 'Temurin archive signature verification failed' }
+
+      - name: Use prepared JDK 17
+        if: runner.environment == 'self-hosted'
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Download Temurin JDK 17
+        if: runner.environment != 'self-hosted'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -87,6 +123,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Temurin archive signature verification failed' }
 
       - name: Set up JDK 17
+        if: runner.environment != 'self-hosted'
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: jdkfile
