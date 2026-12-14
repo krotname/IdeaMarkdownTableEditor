@@ -38,7 +38,7 @@ jobs:
         shell: bash
         run: /opt/arc-cache/arc-cache check-workflow --file .github/workflows/codeql.yml --job "$GITHUB_JOB"
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: java-kotlin
           build-mode: manual
@@ -62,7 +62,7 @@ jobs:
           bash ./gradlew clean classes :core:classes --no-daemon --console=plain --no-build-cache --no-configuration-cache --rerun-tasks --max-workers=1 \
             -Dorg.gradle.jvmargs='-Xmx768m -XX:MaxMetaspaceSize=256m'
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           threads: 1
           ram: 512
