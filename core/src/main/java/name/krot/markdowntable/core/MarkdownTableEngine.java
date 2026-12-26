@@ -3,6 +3,7 @@
 
 package name.krot.markdowntable.core;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -73,14 +74,34 @@ final class MarkdownTableEngine {
 		int targetColumnOffset;
 	}
 
+	private static final class DecimalKey implements Comparable<DecimalKey> {
+		final int sign;
+		final BigInteger order;
+		final String digits;
+
+		DecimalKey(int sign, BigInteger order, String digits) {
+			this.sign = sign;
+			this.order = order;
+			this.digits = digits;
+		}
+
+		@Override
+		public int compareTo(DecimalKey other) {
+			if (sign != other.sign) {
+				return Integer.compare(sign, other.sign);
+			}
+			int magnitude = order.compareTo(other.order);
+			// Without trailing zeros, a shorter matching prefix always has smaller magnitude.
+			return sign * (magnitude != 0 ? magnitude : digits.compareTo(other.digits));
+		}
+	}
+
 	private static final class SortKey {
-		final boolean numeric;
-		final double number;
+		final DecimalKey number;
 		final String foldedText;
 		final String text;
 
-		SortKey(boolean numeric, double number, String foldedText, String text) {
-			this.numeric = numeric;
+		SortKey(DecimalKey number, String foldedText, String text) {
 			this.number = number;
 			this.foldedText = foldedText;
 			this.text = text;
@@ -2364,20 +2385,17 @@ final class MarkdownTableEngine {
 
 	private static SortKey makeSortKey(String value) {
 		String text = trim(value);
-		Double number = parseNumber(text);
-		return new SortKey(number != null, number == null ? 0 : number, foldCaseForSort(text), text);
+		return new SortKey(parseNumber(text), foldCaseForSort(text), text);
 	}
 
 	private static int compareSortKeys(SortKey left, SortKey right) {
-		if (left.numeric != right.numeric) {
-			return left.numeric ? -1 : 1;
+		if ((left.number == null) != (right.number == null)) {
+			return left.number != null ? -1 : 1;
 		}
-		if (left.numeric) {
-			if (left.number < right.number) {
-				return -1;
-			}
-			if (left.number > right.number) {
-				return 1;
+		if (left.number != null) {
+			int numeric = left.number.compareTo(right.number);
+			if (numeric != 0) {
+				return numeric;
 			}
 		}
 
@@ -2570,11 +2588,31 @@ final class MarkdownTableEngine {
 		return pos == length;
 	}
 
-	private static Double parseNumber(String value) {
+	private static DecimalKey parseNumber(String value) {
 		if (!isStrictDecimalNumber(value)) {
 			return null;
 		}
-		return Double.parseDouble(value);
+		boolean negative = value.charAt(0) == '-';
+		int start = negative || value.charAt(0) == '+' ? 1 : 0;
+		int e = Math.max(value.indexOf('e'), value.indexOf('E'));
+		String mantissa = value.substring(start, e < 0 ? value.length() : e);
+		int point = mantissa.indexOf('.');
+		int integerDigits = point < 0 ? mantissa.length() : point;
+		String digits = mantissa.replace(".", "");
+		int first = 0;
+		while (first < digits.length() && digits.charAt(first) == '0') {
+			first++;
+		}
+		if (first == digits.length()) {
+			return new DecimalKey(0, BigInteger.ZERO, "");
+		}
+		int end = digits.length();
+		while (digits.charAt(end - 1) == '0') {
+			end--;
+		}
+		BigInteger exponent = e < 0 ? BigInteger.ZERO : new BigInteger(value.substring(e + 1));
+		BigInteger order = exponent.add(BigInteger.valueOf(integerDigits - first));
+		return new DecimalKey(negative ? -1 : 1, order, digits.substring(first, end));
 	}
 
 	private static void setResultFromFormat(EditResult result, FormatResult formatted) {
