@@ -23,6 +23,9 @@ and helps you quickly rearrange rows, columns, and data directly in the IDE.
 
 ## Related Projects
 
+- [VS Code](https://github.com/krotname/VsCodeMarkdownTableEditor)
+- [Java core and shared test contract](https://github.com/krotname/IdeaMarkdownTableEditor/tree/main/core)
+- [Product website](https://markdowntableeditor.ru/)
 - Notepad++ version: [NppMarkdownTableEditor](https://github.com/krotname/NppMarkdownTableEditor)
 
 ## Demo

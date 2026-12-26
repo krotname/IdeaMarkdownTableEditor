@@ -24,6 +24,9 @@ Markdown Table Editor превращает IDE JetBrains на IntelliJ Platform 
 
 ## Другие версии
 
+- [VS Code](https://github.com/krotname/VsCodeMarkdownTableEditor)
+- [Java-ядро и общий набор тестов](https://github.com/krotname/IdeaMarkdownTableEditor/tree/main/core)
+- [Сайт проекта](https://markdowntableeditor.ru/)
 - Для Notepad++: [NppMarkdownTableEditor](https://github.com/krotname/NppMarkdownTableEditor)
 
 ## Демо
