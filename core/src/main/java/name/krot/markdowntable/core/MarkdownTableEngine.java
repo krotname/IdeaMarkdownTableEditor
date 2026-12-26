@@ -877,7 +877,7 @@ final class MarkdownTableEngine {
 					while (next < text.length() && text.charAt(next) == ' ') {
 						next++;
 					}
-					if (tabs == 0 && commas == 0 && next < text.length() && text.charAt(next) == ',') {
+					if (tabs == 0 && commas == 0 && text.startsWith(",", next)) {
 						return ',';
 					}
 				}
