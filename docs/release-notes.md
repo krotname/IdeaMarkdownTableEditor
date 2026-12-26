@@ -1,6 +1,6 @@
 # Release notes
 
-## 11.2.2
+## 11.3.0
 
 - Import quoted CSV headers with trailing tab padding without misclassifying them as TSV.
 - Sort large integers, precise fractions and scientific notation without floating-point rounding.
