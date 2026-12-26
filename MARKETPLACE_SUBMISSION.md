@@ -39,8 +39,9 @@ Use this for the JetBrains Marketplace version notes for `@PLUGIN_VERSION@` if t
 
 ```html
 <ul>
-  <li>Replaced the deprecated resource bundle constructor reported by IntelliJ IDEA 2026.3 Plugin Verifier. Localized messages now use the plugin class explicitly, preserving compatibility with IntelliJ Platform 2022.3 and newer.</li>
-  <li>The bundled table engine stays name.krot:markdown-table-core:0.3.1.</li>
+  <li>Import quoted CSV headers with trailing tab padding without misclassifying them as TSV.</li>
+  <li>Sort large integers, precise fractions and scientific notation without floating-point rounding.</li>
+  <li>Bundle name.krot:markdown-table-core:0.3.2 with improved BOM handling for CSV and TSV.</li>
 </ul>
 ```
 
