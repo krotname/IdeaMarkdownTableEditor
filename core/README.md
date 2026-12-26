@@ -7,14 +7,14 @@ GitHub-flavored Markdown pipe tables.
 
 ```kotlin
 dependencies {
-    implementation("name.krot:markdown-table-core:0.3.1")
+    implementation("name.krot:markdown-table-core:0.3.2")
 }
 ```
 
-Version `0.3.1` is published on
+Check available versions on
 [MvnRepository](https://mvnrepository.com/artifact/name.krot/markdown-table-core)
-and available from the
-[Central repository](https://repo1.maven.org/maven2/name/krot/markdown-table-core/0.3.1/).
+and in the
+[Central repository](https://repo1.maven.org/maven2/name/krot/markdown-table-core/0.3.2/).
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed since `0.1.0`.
 

@@ -3,9 +3,12 @@
 All notable changes to `name.krot:markdown-table-core` are recorded here.
 The module follows [semantic versioning](https://semver.org/).
 
-## 0.3.2 (unreleased)
+## 0.3.2
 
 ### Fixed
+
+- Import quoted CSV headers with trailing tab padding without misclassifying them as TSV.
+- Sort large integers, precise fractions and scientific notation without floating-point rounding.
 
 - Ignore an initial UTF-8 BOM when converting CSV or TSV, preserving BOM characters in data.
 

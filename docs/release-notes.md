@@ -1,7 +1,7 @@
 # Release notes
 
-## What's Changed
+## 11.2.2
 
-- Replaced the deprecated DynamicBundle constructor reported by IntelliJ IDEA 2026.3 Plugin Verifier with the constructor that explicitly identifies the plugin class.
-- Preserved IntelliJ Platform 2022.3+ compatibility and existing localized messages.
-- The bundled table engine remains name.krot:markdown-table-core:0.3.1.
+- Import quoted CSV headers with trailing tab padding without misclassifying them as TSV.
+- Sort large integers, precise fractions and scientific notation without floating-point rounding.
+- Bundle name.krot:markdown-table-core:0.3.2 with improved BOM handling for CSV and TSV.

@@ -872,6 +872,14 @@ final class MarkdownTableEngine {
 					i++;
 				} else if (ch == '"') {
 					inQuotes = false;
+					// A comma after the first quoted field rules out TSV, even with trailing tab padding.
+					int next = i + 1;
+					while (next < text.length() && text.charAt(next) == ' ') {
+						next++;
+					}
+					if (tabs == 0 && commas == 0 && next < text.length() && text.charAt(next) == ',') {
+						return ',';
+					}
 				}
 			} else if (ch == '"' && cellBlank) {
 				inQuotes = true;
